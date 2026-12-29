@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recepcionista IA – Barbearia Navalha Torta (demonstração)</title>
+<meta name="description" content="Demonstração de uma recepcionista com IA para barbearia: responde clientes, mostra horários livres e agenda sozinha. O dono vê tudo na agenda do dia.">
+<meta name="claude:search" content="Recepcionista IA para barbearia, agendamento com inteligência artificial, demonstração">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"HairSalon","name":"Barbearia Navalha Torta (negócio fictício)","description":"Projeto de demonstração – negócio fictício","address":{"@type":"PostalAddress","addressLocality":"Campinas","addressRegion":"SP","addressCountry":"BR"},"openingHours":["Tu-Fr 09:00-20:00","Sa 08:00-18:00"]}
+</script>
+<style>
+:root{
+  --ink:#16201c; --ink2:#3b4742; --paper:#eceee9; --line:#cfd4cd;
+  --green:#1d3a31; --green2:#27493e; --brass:#d29a2c; --brass-ink:#7a560f;
+  --white:#fbfbf8; --r:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Manrope,system-ui,sans-serif;color:var(--ink);background:var(--paper);line-height:1.5;overflow-x:hidden}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+button:active{transform:scale(.98)}
+:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+.demo-tag{background:var(--ink);color:#e6e9e4;font-size:13px;text-align:center;padding:7px 12px}
+
+/* top */
+header.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px clamp(16px,4vw,48px)}
+.brand{display:flex;align-items:center;gap:10px;font-family:"Big Shoulders Display";font-weight:800;font-size:24px;letter-spacing:.5px}
+.brand i{width:14px;height:30px;border-radius:7px;background:repeating-linear-gradient(-35deg,var(--brass) 0 6px,var(--white) 6px 10px,var(--green) 10px 16px,var(--white) 16px 20px);display:block;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+.lang{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--white)}
+.lang button{border:0;background:none;padding:7px 14px;font-weight:700;font-size:14px}
+.lang button[aria-pressed=true]{background:var(--ink);color:var(--white)}
+
+/* hero */
+.hero{display:grid;grid-template-columns:1.25fr .75fr;gap:24px;align-items:end;padding:10px clamp(16px,4vw,48px) 34px}
+.hero h1{font-family:"Big Shoulders Display";font-weight:900;font-size:clamp(54px,9.4vw,148px);line-height:.86;letter-spacing:-.5px;text-transform:uppercase}
+.hero .lead{font-size:clamp(17px,1.5vw,20px);color:var(--ink2);max-width:34ch;margin-bottom:10px}
+.hero-side{display:flex;flex-direction:column;gap:18px;align-items:flex-start}
+#pole{width:100%;max-width:260px;height:230px;display:block}
+.status{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;background:var(--white);border:1px solid var(--line);border-radius:999px;padding:6px 12px}
+.status b{width:9px;height:9px;border-radius:50%;background:#9aa39d}
+.status.on b{background:#2f9c62;box-shadow:0 0 0 4px rgba(47,156,98,.18)}
+
+/* stage */
+.stage{display:grid;grid-template-columns:minmax(320px,420px) 1fr;gap:clamp(16px,2.5vw,32px);padding:0 clamp(16px,4vw,48px) 60px;align-items:start}
+
+/* phone */
+.phone{background:var(--ink);border-radius:34px;padding:10px;box-shadow:0 30px 60px -30px rgba(22,32,28,.55);position:sticky;top:14px}
+.screen{background:#f3f1ea;border-radius:26px;overflow:hidden;display:flex;flex-direction:column;height:min(720px,82vh)}
+.chat-head{background:var(--green);color:var(--white);display:flex;align-items:center;gap:10px;padding:14px 16px}
+.avatar{width:38px;height:38px;border-radius:50%;background:var(--brass);color:var(--ink);display:grid;place-items:center;font-family:"Big Shoulders Display";font-weight:900;font-size:20px}
+.chat-head strong{display:block;font-size:15px}
+.chat-head small{opacity:.8;font-size:12.5px}
+.msgs{flex:1;overflow-y:auto;padding:16px 12px;display:flex;flex-direction:column;gap:8px;scroll-behavior:smooth}
+.m{max-width:84%;padding:9px 12px;border-radius:16px;font-size:14.5px;white-space:pre-wrap;word-wrap:break-word}
+.m.bot{background:var(--white);border:1px solid #e1ded4;border-top-left-radius:4px;align-self:flex-start}
+.m.me{background:var(--green2);color:var(--white);border-top-right-radius:4px;align-self:flex-end}
+.m.typing{color:var(--ink2);font-style:italic}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-self:flex-start;max-width:96%}
+.chips button{border:1px solid var(--green);background:transparent;color:var(--green);border-radius:999px;padding:6px 11px;font-size:13.5px;font-weight:600}
+.chips button:hover{background:var(--green);color:var(--white)}
+.chips button:disabled{opacity:.35;pointer-events:none}
+.composer{display:flex;gap:8px;padding:10px;border-top:1px solid #e1ded4;background:var(--white)}
+.composer input{flex:1;border:1px solid var(--line);border-radius:999px;padding:10px 14px;background:#fff;min-width:0}
+.composer button{border:0;background:var(--brass);color:var(--ink);border-radius:999px;padding:0 16px;font-weight:700}
+
+/* panel */
+.panel{background:var(--white);border:1px solid var(--line);border-radius:22px;padding:clamp(16px,2vw,26px)}
+.panel-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.panel-head h2{font-family:"Big Shoulders Display";font-weight:800;font-size:clamp(30px,3vw,40px);line-height:1;text-transform:uppercase}
+.panel-head p{color:var(--ink2);font-size:14px}
+.kpis{display:flex;gap:28px;flex-wrap:wrap;margin-bottom:20px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.kpi span{display:block;font-size:13px;color:var(--ink2)}
+.kpi strong{font-family:"Big Shoulders Display";font-size:38px;font-weight:800;line-height:1}
+.kpi.ai strong{color:var(--brass-ink)}
+.cols{display:grid;grid-template-columns:54px 1fr 1fr;gap:0 10px}
+.colh{font-weight:700;font-size:14px;padding-bottom:8px;border-bottom:2px solid var(--ink)}
+.colh small{display:block;font-weight:500;color:var(--ink2);font-size:12px}
+.t{font-size:12.5px;color:var(--ink2);height:46px;padding-top:4px;border-top:1px dashed var(--line)}
+.slot{height:46px;border-top:1px dashed var(--line);padding:3px 0}
+.slot .bk{height:40px;border-radius:9px;background:#e4e8e2;padding:4px 9px;font-size:13px;line-height:1.25;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
+.slot .bk b{font-weight:700}
+.slot .bk.ai{background:var(--green);color:var(--white)}
+.slot .bk.ai em{font-style:normal;color:var(--brass);font-size:11.5px;font-weight:700}
+.slot .bk.new{animation:pop 1.6s ease}
+@keyframes pop{0%{transform:scale(.6);opacity:0;box-shadow:0 0 0 0 rgba(210,154,44,.9)}35%{transform:scale(1.04);opacity:1}100%{transform:none;box-shadow:0 0 0 14px rgba(210,154,44,0)}}
+.slot.free{cursor:default}
+.legend{display:flex;gap:16px;font-size:12.5px;color:var(--ink2);margin-top:14px;flex-wrap:wrap}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px;background:#e4e8e2}
+.legend i.ai{background:var(--green)}
+.agenda-scroll{max-height:560px;overflow-y:auto;padding-right:4px}
+
+/* how */
+.how{padding:30px clamp(16px,4vw,48px) 70px;display:grid;grid-template-columns:.9fr 1.1fr;gap:40px;border-top:1px solid var(--line)}
+.how h2{font-family:"Big Shoulders Display";font-weight:900;font-size:clamp(40px,5vw,72px);line-height:.9;text-transform:uppercase}
+.steps{list-style:none;counter-reset:s;display:flex;flex-direction:column;gap:22px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:44px 1fr;gap:12px}
+.steps li::before{content:counter(s);font-family:"Big Shoulders Display";font-weight:800;font-size:34px;line-height:1;color:var(--brass-ink)}
+.steps strong{display:block;font-size:17px}
+.steps p{color:var(--ink2);font-size:15px;max-width:52ch}
+footer{background:var(--ink);color:#c9cec9;padding:26px clamp(16px,4vw,48px);font-size:13.5px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.wa{position:fixed;right:16px;bottom:16px;background:#25d366;color:#08331a;border-radius:999px;padding:12px 16px;font-weight:700;text-decoration:none;font-size:14px;box-shadow:0 10px 24px -10px rgba(0,0,0,.5);z-index:5}
+
+@media (max-width:900px){
+  .hero{grid-template-columns:1fr}
+  .hero-side{flex-direction:row;align-items:center;flex-wrap:wrap}
+  #pole{max-width:120px;height:130px}
+  .stage{grid-template-columns:minmax(0,1fr)}
+  .cols{grid-template-columns:44px minmax(0,1fr) minmax(0,1fr)}
+  .kpis{gap:18px}.kpi strong{font-size:30px}
+  .phone{position:relative;top:0}
+  .screen{height:600px}
+  .how{grid-template-columns:1fr;gap:24px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="demo-tag" data-i18n="demo">Projeto de demonstração – negócio fictício</div>
+
+<header class="top">
+  <div class="brand"><i aria-hidden="true"></i>Navalha Torta</div>
+  <div class="lang" role="group" aria-label="Idioma">
+    <button data-lang="pt" aria-pressed="true">PT</button>
+    <button data-lang="es" aria-pressed="false">ES</button>
+  </div>
+</header>
+
+<section class="hero">
+  <div>
+    <h1 data-i18n="h1">Ninguém fica sem resposta</h1>
+  </div>
+  <div class="hero-side">
+    <canvas id="pole" aria-hidden="true"></canvas>
+    <p class="lead" data-i18n="lead">Uma recepcionista com IA que responde o cliente, mostra os horários livres e agenda sozinha. Você só abre a agenda e vê o dia cheio.</p>
+    <span class="status" id="status"><b></b><span data-i18n="st_demo">Modo demonstração</span></span>
+  </div>
+</section>
+
+<main class="stage">
+  <div class="phone" aria-label="Conversa com a recepcionista">
+    <div class="screen">
+      <div class="chat-head">
+        <div class="avatar" aria-hidden="true">N</div>
+        <div><strong>Barbearia Navalha Torta</strong><small data-i18n="online">Recepcionista IA · responde na hora</small></div>
+      </div>
+      <div class="msgs" id="msgs" aria-live="polite"></div>
+      <form class="composer" id="form" autocomplete="off">
+        <label for="inp" class="sr" style="position:absolute;left:-9999px" data-i18n="write">Escreva sua mensagem</label>
+        <input id="inp" data-i18n-ph="ph" placeholder="Ex.: tem horário amanhã à tarde?">
+        <button type="submit" data-i18n="send">Enviar</button>
+      </form>
+    </div>
+  </div>
+
+  <section class="panel" aria-labelledby="ph2">
+    <div class="panel-head">
+      <div>
+        <h2 id="ph2" data-i18n="panel">Agenda do dia</h2>
+        <p id="dayLabel"></p>
+      </div>
+      <p data-i18n="owner">Visão do dono</p>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><span data-i18n="k1">Horários marcados</span><strong id="kTotal">0</strong></div>
+      <div class="kpi ai"><span data-i18n="k2">Marcados pela IA</span><strong id="kAi">0</strong></div>
+      <div class="kpi"><span data-i18n="k3">Previsto no caixa</span><strong id="kMoney">R$ 0</strong></div>
+    </div>
+    <div class="agenda-scroll"><div class="cols" id="agenda"></div></div>
+    <div class="legend"><span><i></i><span data-i18n="lg1">Marcado no balcão</span></span><span><i class="ai"></i><span data-i18n="lg2">Marcado pela recepcionista IA</span></span></div>
+  </section>
+</main>
+
+<section class="how">
+  <h2 data-i18n="how">Como funciona no seu negócio</h2>
+  <ol class="steps">
+    <li><div><strong data-i18n="s1t">O cliente escreve quando quiser</strong><p data-i18n="s1p">No site, no Instagram ou no WhatsApp, até domingo à noite. A IA entende pedidos soltos como "dá pra cortar sábado cedo?".</p></div></li>
+    <li><div><strong data-i18n="s2t">Ela consulta a agenda de verdade</strong><p data-i18n="s2p">Só oferece horários livres, respeita os dias fechados e o tempo de cada serviço. Não marca dois clientes na mesma cadeira.</p></div></li>
+    <li><div><strong data-i18n="s3t">Você vê tudo no painel</strong><p data-i18n="s3p">Cada horário aparece na hora, com o nome do cliente, o serviço e quanto vai entrar no caixa. Feito sob medida para barbearias, salões, clínicas e estúdios.</p></div></li>
+  </ol>
+</section>
+
+<footer>
+  <span data-i18n="foot">Barbearia Navalha Torta é um negócio fictício, criado para mostrar o sistema.</span>
+  <span data-i18n="made">Feito por Wilmer Regalado · Campinas</span>
+</footer>
+<a class="wa" href="https://wa.me/5519989989685" target="_blank" rel="noopener" data-i18n="wa">Quero um desses</a>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
