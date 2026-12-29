@@ -1,6 +1,6 @@
 # Recepcionista com IA – agenda que se preenche sozinha
 
-> **Projeto de demonstração – negócio fictício** (Barbearia Navalha Torta).
+> Projeto autoral, criado para mostrar como funciona uma recepcionista com IA. A "Barbearia Navalha Torta" é um nome inventado.
 
 ![Tela no computador](fotos/recep-pc-1.png)
 
@@ -22,4 +22,4 @@ HTML, CSS e JavaScript puro. Não precisa instalar nada.
 Publique a pasta em qualquer hospedagem estática (GitHub Pages, Netlify) ou rode `npx serve`. Se o poste 3D não aparecer ao abrir o `index.html` com duplo clique, é porque o navegador bloqueia módulos em arquivos locais. No site publicado funciona.
 
 ---
-Feito por **Wilmer Regalado** – Campinas, SP.
+Feito por **Wilmer Juniors Ly Regalado** – Campinas, SP.
